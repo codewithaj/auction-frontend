@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Verify • Imperial General Auctions</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; }
+    .glass { backdrop-filter: blur(10px); background: rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200">
+  <header class="w-full bg-white/80 sticky top-0 z-10 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="/" class="text-xl font-semibold tracking-tight">Imperial General • Auctions</a>
+      <nav class="flex items-center gap-3 text-sm">
+        <a href="/" class="hover:underline">Browse Auctions</a>
+        <a href="/login" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50">Login</a>
+        <a href="/register.html" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white shadow hover:opacity-90">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 grid md:grid-cols-2 gap-10 items-start">
+    <section class="hidden md:block">
+      <div class="p-8 rounded-3xl glass shadow">
+        <h1 class="text-3xl font-bold">Verify your account</h1>
+        <p class="mt-3 text-slate-600">
+          Enter the 6-digit code we sent to your email and phone to activate your account.
+          If you didn’t receive it, resend a new code.
+        </p>
+        <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=1200"
+             alt="Auction" class="mt-8 rounded-2xl w-full object-cover h-52">
+      </div>
+    </section>
+
+    <section>
+      <div class="p-6 md:p-8 rounded-3xl bg-white shadow-2xl border border-slate-200">
+        <h2 class="text-2xl font-semibold">Verify your account</h2>
+        <p class="text-slate-600 mt-1">We sent a 6-digit code to your email and phone.</p>
+
+        <div id="alert" class="hidden mt-4 p-3 rounded-lg text-sm"></div>
+
+        <form id="verifyForm" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1" for="email">Email</label>
+            <input id="email" type="email" required class="w-full rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1" for="phone">Phone (E.164, e.g. +233...)</label>
+            <input id="phone" type="tel" class="w-full rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1" for="code">6-digit code</label>
+            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="123456" class="w-48 text-center tracking-widest text-lg rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button id="btnVerify" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-medium shadow hover:opacity-90">
+              Verify
+            </button>
+            <button id="btnResend" type="button" class="text-sm underline">Resend code</button>
+          </div>
+        </form>
+
+        <p class="mt-8 text-sm text-slate-500">
+          Need to create an account first? <a href="/register.html" class="text-slate-900 underline">Register</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-10 text-center text-slate-500 text-sm">
+    © <span id="year"></span> Imperial General Assurance — Auction Platform
+  </footer>
+
+  <script>
+    const API_BASE = localStorage.getItem('API_BASE') || 'http://localhost:3000';
+    const $ = id => document.getElementById(id);
+    const alertBox = $('alert');
+
+    $('year').textContent = new Date().getFullYear();
+
+    // Prefill from registration/login flow if available
+    const pendingEmail = localStorage.getItem('pendingEmail') || '';
+    const pendingPhone = localStorage.getItem('pendingPhone') || '';
+    $('email').value = pendingEmail;
+    $('phone').value = pendingPhone;
+
+    function showAlert(type, msg) {
+      alertBox.classList.remove('hidden');
+      alertBox.className = 'mt-4 p-3 rounded-lg text-sm ' + (type === 'error'
+        ? 'bg-red-50 text-red-700 border border-red-200'
+        : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+      alertBox.textContent = msg;
+    }
+
+    // $('verifyForm').addEventListener('submit', async (e) => {
+    //   e.preventDefault();
+    //   const email = $('email').value.trim().toLowerCase();
+    //   const phone = $('phone').value.trim();
+    //   const code  = $('code').value.trim();
+
+    //   if (!/^\d{6}$/.test(code)) return showAlert('error', 'Enter a valid 6-digit code.');
+
+    //   const btn = $('btnVerify');
+    //   btn.disabled = true; btn.textContent = 'Verifying…';
+    //   try {
+    //     const r = await fetch(`${API_BASE}/api/users/verify`, {
+    //       method: 'POST',
+    //       headers: {'Content-Type': 'application/json'},
+    //       body: JSON.stringify({ email, phone, code })
+    //     });
+    //     const data = await r.json();
+    //     if (!r.ok) throw new Error(data.error || 'Verification failed.');
+
+    //     // success → back to login
+    //     showAlert('ok', 'Verification successful. Redirecting to login…');
+    //     localStorage.setItem('pendingEmail', email);
+    //     localStorage.setItem('pendingPhone', phone);
+    //     setTimeout(() => location.href = '/login', 900);
+    //   } catch (err) {
+    //     showAlert('error', err.message);
+    //   } finally {
+    //     btn.disabled = false; btn.textContent = 'Verify';
+    //   }
+    // });
+
+//     el.verifyForm.addEventListener('submit', async (e) => {
+//   e.preventDefault();
+
+//   // strip all non-digits and cap to 6
+//   const code = (el.code.value || '').replace(/\D/g, '').slice(0, 6);
+
+//   if (code.length !== 6) {
+//     return showAlert('error', 'Enter a valid 6-digit code.');
+//   }
+
+//   el.btnVerify.disabled = true;
+//   el.btnVerify.textContent = 'Verifying…';
+//   try {
+//     const res = await fetch(`${API_BASE}/api/users/verify`, {
+//       method: 'POST',
+//       headers: { 'Content-Type': 'application/json' },
+//       body: JSON.stringify({
+//         email: localStorage.getItem('pendingEmail'),
+//         phone: localStorage.getItem('pendingPhone'),
+//         code
+//       })
+//     });
+//     const data = await res.json();
+//     if (!res.ok) throw new Error(data.error || 'Verification failed.');
+//     showAlert('ok', 'Verification successful. You can now log in.');
+//     setTimeout(() => { window.location.href = './login.html'; }, 900);
+//   } catch (err) {
+//     showAlert('error', err.message);
+//   } finally {
+//     el.btnVerify.disabled = false;
+//     el.btnVerify.textContent = 'Verify';
+//   }
+// });
+
+
+    el.verifyForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const code = (el.code.value || '').replace(/\D/g, '').slice(0, 6);
+  if (!/^[0-9]{6}$/.test(code)) {
+    return showAlert('error', 'Enter a valid 6-digit code.');
+  }
+
+  el.btnVerify.disabled = true;
+  el.btnVerify.textContent = 'Verifying…';
+
+  try {
+    const userId = Number(localStorage.getItem('pendingUserId') || 0);
+    const body = userId
+      ? { userId, code } // ✅ preferred path
+      : { email: localStorage.getItem('pendingEmail'), phone: localStorage.getItem('pendingPhone'), code };
+
+    const res = await fetch(`${API_BASE}/api/users/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Verification failed.');
+
+    showAlert('ok', 'Verification successful. You can now log in.');
+
+    // cleanup
+    localStorage.removeItem('pendingUserId');
+    localStorage.removeItem('pendingEmail');
+    localStorage.removeItem('pendingPhone');
+
+    setTimeout(() => { window.location.href = './login.html'; }, 900);
+  } catch (err) {
+    showAlert('error', err.message);
+  } finally {
+    el.btnVerify.disabled = false;
+    el.btnVerify.textContent = 'Verify';
+  }
+});
+
+
+//     $('btnResend').addEventListener('click', async () => {
+//       const email = $('email').value.trim().toLowerCase();
+//       const phone = $('phone').value.trim();
+//       if (!email) return showAlert('error', 'Enter your email first.');
+
+//       try {
+//         const r = await fetch(`${API_BASE}/api/users/resend-code`, {
+//           method: 'POST',
+//           headers: {'Content-Type': 'application/json'},
+//           body: JSON.stringify({ email, phone })
+//         });
+//         const data = await r.json();
+//         if (!r.ok) throw new Error(data.error || 'Could not resend code.');
+//         showAlert('ok', 'New code sent. Check your email and phone.');
+//         localStorage.setItem('pendingEmail', email);
+//         if (phone) localStorage.setItem('pendingPhone', phone);
+//       } catch (err) {
+//         showAlert('error', err.message);
+//       }
+//     });
+//   
+
+btnResend.addEventListener('click', async () => {
+    // Prefer the userId we saved after registration:
+    const userId = Number(localStorage.getItem('pendingUserId') || 0);
+
+    // Fallbacks if userId isn’t present (use current inputs, then localStorage)
+    const email = (emailInput?.value || localStorage.getItem('pendingEmail') || '').trim().toLowerCase();
+    const phone = (phoneInput?.value || localStorage.getItem('pendingPhone') || '').trim();
+
+    // If no userId, make sure we at least have an email
+    if (!userId && !email) {
+      return showAlert('error', 'Enter your email first.');
+    }
+
+    btnResend.disabled = true;
+    const oldLabel = btnResend.textContent;
+    btnResend.textContent = 'Sending…';
+
+    try {
+      const body = userId ? { userId } : { email, phone };
+
+      const r = await fetch(`${API_BASE}/api/users/resend-code`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || 'Could not resend code.');
+
+      // Keep localStorage in sync so verify can use them
+      if (userId) {
+        localStorage.setItem('pendingUserId', String(userId));
+      } else {
+        localStorage.setItem('pendingEmail', email);
+        if (phone) localStorage.setItem('pendingPhone', phone);
+      }
+
+      showAlert('ok', 'New code sent. Check your email and phone.');
+    } catch (err) {
+      showAlert('error', err.message);
+    } finally {
+      btnResend.disabled = false;
+      btnResend.textContent = oldLabel;
+    }
+  });
+
+  // pseudo inside verify handler:
+const { userId, email, phone, code } = req.body;
+let uid = Number(userId);
+
+if (!uid) {
+  const where = {};
+  if (email) where.email = email.toLowerCase();
+  if (phone) where.phone = phone;
+  const user = await User.findOne({ where });
+  if (!user) return res.status(404).json({ error: 'User not found' });
+  uid = user.id;
+}
+
+// now find latest active code for this uid
+const vc = await VerificationCode.findOne({
+  where: { userId: uid, used: false, expiresAt: { [Op.gt]: new Date() } },
+  order: [['createdAt', 'DESC']]
+});
+if (!vc) return res.status(400).json({ error: 'No active verification code. Please request a new one.' });
+if (vc.code !== String(code)) return res.status(400).json({ error: 'Invalid code.' });
+
+// mark used + verify user
+vc.used = true; await vc.save();
+await User.update({ isVerified: true }, { where: { id: uid } });
+return res.json({ ok: true });
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register • Imperial General Auctions</title>
+  <!-- TailwindCSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/brand.css">
+
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; }
+    .glass { backdrop-filter: blur(10px); background: rgba(255,255,255,0.75); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 to-slate-200">
+  <!-- Shell -->
+  <header class="w-full bg-white/80 sticky top-0 z-10 border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="/" class="text-xl font-semibold tracking-tight">Imperial General • Auctions</a>
+      <nav class="flex items-center gap-3 text-sm">
+        <a href="/" class="hover:underline">Browse Auctions</a>
+        <a href="/login" class="px-3 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-50">Login</a>
+        <a href="/register.html" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white shadow hover:opacity-90">Register</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 grid md:grid-cols-2 gap-10 items-start">
+    <!-- Left: Marketing copy -->
+    <section class="hidden md:block">
+      <div class="p-8 rounded-3xl glass shadow">
+        <h1 class="text-3xl font-bold">Create your bidder account</h1>
+        <p class="mt-3 text-slate-600">Register to bid on salvage vehicles and equipment. We’ll verify your email and phone with a 6‑digit code. All new users start as <span class="font-semibold">Bidder</span>. Admins can later upgrade roles.</p>
+        <ul class="mt-6 space-y-3 text-slate-700">
+          <li class="flex gap-3"><span>•</span>Secure authentication with email + phone code</li>
+          <li class="flex gap-3"><span>•</span>Track bids and watchlists</li>
+          <li class="flex gap-3"><span>•</span>Professional support from Imperial General</li>
+        </ul>
+        <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=1200" alt="Auction" class="mt-8 rounded-2xl w-full object-cover h-52">
+      </div>
+    </section>
+
+    <!-- Right: Registration card -->
+    <section>
+      <div class="p-6 md:p-8 rounded-3xl bg-white shadow-2xl border border-slate-200">
+        <h2 class="text-2xl font-semibold">Sign up</h2>
+        <p class="text-slate-600 mt-1">We’ll send a 6‑digit code to confirm your email and phone.</p>
+
+        <!-- Alerts -->
+        <div id="alert" class="hidden mt-4 p-3 rounded-lg text-sm"></div>
+
+        <!-- Step 1: Registration form -->
+        <form id="registerForm" class="mt-6 space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1" for="fullName">Full name</label>
+            <input id="fullName" name="fullName" type="text" required placeholder="e.g., Ebo Bronyiaye" class="w-full rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1" for="email">Email</label>
+            <input id="email" name="email" type="email" required placeholder="you@example.com" class="w-full rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium mb-1" for="phone">Phone number</label>
+            <div class="flex gap-2">
+              <select id="countryCode" class="rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+                <option value="+233" selected>+233 (GH)</option>
+                <option value="+234">+234 (NG)</option>
+                <option value="+44">+44 (UK)</option>
+                <option value="+1">+1 (US)</option>
+              </select>
+              <input id="phone" name="phone" type="tel" required placeholder="24 123 4567" class="w-full rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium mb-1" for="password">Password</label>
+              <input id="password" name="password" type="password" minlength="6" required class="w-full rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-1" for="confirmPassword">Confirm password</label>
+              <input id="confirmPassword" name="confirmPassword" type="password" minlength="6" required class="w-full rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+            </div>
+          </div>
+
+          <!-- Role always bidder; no UI field -->
+          <input type="hidden" id="role" value="bidder" />
+
+          <button id="btnRegister" type="submit" class="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white font-medium shadow hover:opacity-90">
+            Create account
+          </button>
+        </form>
+
+        <!-- Step 2: Code verification -->
+        <div id="verifyBlock" class="hidden mt-8 border-t pt-6">
+          <h3 class="text-lg font-semibold">Verify your account</h3>
+          <p class="text-slate-600 mt-1">Enter the 6‑digit code we sent to your email and phone.</p>
+
+          <form id="verifyForm" class="mt-4 space-y-4" novalidate>
+            <div>
+              <label class="block text-sm font-medium mb-1" for="code">Verification code</label>
+              <input id="code" name="code" type="text" inputmode="numeric"
+                  autocomplete="one-time-code" maxlength="6" required
+                  placeholder="123456" pattern="^\d{6}$"
+                  class="w-48 text-center tracking-widest text-lg rounded-xl border-slate-300 focus:border-slate-500 focus:ring-slate-500">
+
+
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button id="btnVerify" type="submit" class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-medium shadow hover:opacity-90">Verify</button>
+              <button id="btnResend" type="button" class="text-sm underline">Resend code</button>
+            </div>
+          </form>
+        </div>
+
+        <p class="mt-8 text-sm text-slate-500">Already have an account? <a href="/login" class="text-slate-900 underline">Login</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-10 text-center text-slate-500 text-sm">© <span id="year"></span> Imperial General Assurance — Auction Platform</footer>
+
+  <script>
+    // ====== CONFIG ======
+    const API_BASE = (localStorage.getItem('API_BASE') || '');
+    localStorage.setItem('API_BASE', API_BASE);
+
+    const el = {
+      alert: document.getElementById('alert'),
+      form: document.getElementById('registerForm'),
+      verifyBlock: document.getElementById('verifyBlock'),
+      verifyForm: document.getElementById('verifyForm'),
+      btnRegister: document.getElementById('btnRegister'),
+      btnVerify: document.getElementById('btnVerify'),
+      btnResend: document.getElementById('btnResend'),
+      email: document.getElementById('email'),
+      fullName: document.getElementById('fullName'),
+      phone: document.getElementById('phone'),
+      countryCode: document.getElementById('countryCode'),
+      password: document.getElementById('password'),
+      confirmPassword: document.getElementById('confirmPassword'),
+      role: document.getElementById('role'),
+      code: document.getElementById('code'),
+    };
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function showAlert(type, msg) {
+      el.alert.classList.remove('hidden');
+      el.alert.className = 'mt-4 p-3 rounded-lg text-sm ' + (type === 'error' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200');
+      el.alert.textContent = msg;
+    }
+
+    function phoneE164(code, number) {
+      let n = (number || '').replace(/\D/g, '');
+      return code + n; // simplistic; backend should validate
+    }
+
+    // STEP 1: Register (creates user with role "bidder" and triggers code dispatch)
+    el.form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (el.password.value !== el.confirmPassword.value) {
+        return showAlert('error', 'Passwords do not match.');
+      }
+
+      const payload = {
+        fullName: el.fullName.value.trim(),
+        email: el.email.value.trim().toLowerCase(),
+        phone: phoneE164(el.countryCode.value, el.phone.value),
+        password: el.password.value,
+        role: 'bidder' // enforced again on backend
+      };
+
+      el.btnRegister.disabled = true;
+      el.btnRegister.textContent = 'Creating account…';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/users/register`, {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Invite-Token': localStorage.getItem('INVITE_TOKEN') || 'IG-2025-BETA'
+  },
+  body: JSON.stringify(payload)
+});
+ 
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Registration failed.');
+        }
+
+        // Expect backend to send { message, userId } and also dispatch codes to email + phone
+        //localStorage.setItem('pendingUserId', String(data.userId));   // <-- 
+        localStorage.setItem('pendingEmail', payload.email);
+        localStorage.setItem('pendingPhone', payload.phone);
+        if (data?.userId) localStorage.setItem('pendingUserId', String(data.userId));
+        
+        const uid = data.userId || data.id;     // your register returns { userId: 11 }
+        if (uid) localStorage.setItem('pendingUserId', String(uid));
+
+        
+        showAlert('ok', 'Account created. We sent a 6‑digit verification code to your email and phone.');
+        el.verifyBlock.classList.remove('hidden');
+        el.btnRegister.textContent = 'Create account';
+      } catch (err) {
+        showAlert('error', err.message);
+      } finally {
+        el.btnRegister.disabled = false;
+      }
+    });
+
+    // STEP 2: Verify Code
+    // el.verifyForm.addEventListener('submit', async (e) => {
+    //   e.preventDefault();
+    //   const code = (el.code.value || '').trim();
+    //   if (!/^\d{6}$/.test(code)) return showAlert('error', 'Enter a valid 6‑digit code.');
+
+    //   el.btnVerify.disabled = true;
+    //   el.btnVerify.textContent = 'Verifying…';
+
+    //   try {
+    //     const res = await fetch(`${API_BASE}/api/users/verify`, {
+    //       method: 'POST',
+    //       headers: { 'Content-Type': 'application/json' },
+    //       body: JSON.stringify({
+    //         email: localStorage.getItem('pendingEmail'),
+    //         phone: localStorage.getItem('pendingPhone'),
+    //         code
+    //       })
+    //     });
+    //     const data = await res.json();
+    //     if (!res.ok) throw new Error(data.error || 'Verification failed.');
+
+    //     showAlert('ok', 'Verification successful. You can now log in.');
+    //     setTimeout(() => { window.location.href = './login.html'; }, 900);
+    //   } catch (err) {
+    //     showAlert('error', err.message);
+    //   } finally {
+    //     el.btnVerify.disabled = false;
+    //     el.btnVerify.textContent = 'Verify';
+    //   }
+    // });
+
+//     el.verifyForm.addEventListener('submit', async (e) => {
+//   e.preventDefault();
+
+//   const code = (el.code.value || '').replace(/\D/g, '').slice(0, 6);
+//   if (code.length !== 6) return showAlert('error', 'Enter a valid 6-digit code.');
+
+//   const userId = Number(localStorage.getItem('pendingUserId') || '0');
+
+//   el.btnVerify.disabled = true;
+//   el.btnVerify.textContent = 'Verifying…';
+//   try {
+//     const payload = userId
+//       ? { userId, code }                                   // ✅ preferred (matches DB row)
+//       : { email: localStorage.getItem('pendingEmail'),
+//           phone: localStorage.getItem('pendingPhone'),
+//           code };
+
+//     const res = await fetch(`${API_BASE}/api/users/verify`, {
+//       method: 'POST',
+//       headers: { 'Content-Type': 'application/json' },
+//       body: JSON.stringify(payload)
+//     });
+//     const data = await res.json();
+//     if (!res.ok) throw new Error(data.error || 'Verification failed.');
+
+//     showAlert('ok', 'Verification successful. You can now log in.');
+//     // optional cleanup:
+//     localStorage.removeItem('pendingUserId');
+//     setTimeout(() => { window.location.href = './login.html'; }, 900);
+//   } catch (err) {
+//     showAlert('error', err.message);
+//   } finally {
+//     el.btnVerify.disabled = false;
+//     el.btnVerify.textContent = 'Verify';
+//   }
+// });
+
+
+    el.verifyForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const raw = (el.code.value || '').replace(/\D/g,'').slice(0,6);
+  if (raw.length !== 6) return showAlert('error', 'Enter a valid 6-digit code.');
+
+  const email = (localStorage.getItem('pendingEmail') || '').toLowerCase();
+  const phone = localStorage.getItem('pendingPhone') || '';
+  const userId = Number(localStorage.getItem('pendingUserId') || '');
+
+  el.btnVerify.disabled = true;
+  el.btnVerify.textContent = 'Verifying…';
+  try {
+    const body = userId
+      ? { userId, code: raw }
+      : { email, code: raw, ...(phone ? { phone } : {}) };
+
+    const res = await fetch(`${API_BASE}/api/users/verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Verification failed.');
+
+    showAlert('ok', 'Verification successful. You can now log in.');
+    setTimeout(() => { window.location.href = '/login'; }, 900);
+  } catch (err) {
+    showAlert('error', err.message);
+  } finally {
+    el.btnVerify.disabled = false;
+    el.btnVerify.textContent = 'Verify';
+  }
+});
+
+
+
+    // RESEND CODE
+    // el.btnResend.addEventListener('click', async () => {
+    //   try {
+    //     const res = await fetch(`${API_BASE}/api/users/resend-code`, {
+    //       method: 'POST',
+    //       headers: { 'Content-Type': 'application/json' },
+    //       body: JSON.stringify({
+    //         email: localStorage.getItem('pendingEmail'),
+    //         phone: localStorage.getItem('pendingPhone')
+    //       })
+    //     });
+    //     const data = await res.json();
+    //     if (!res.ok) throw new Error(data.error || 'Could not resend code.');
+    //     showAlert('ok', 'New code sent. Check your email and phone.');
+    //   } catch (err) {
+    //     showAlert('error', err.message);
+    //   }
+    // });
+  
+    el.btnResend.addEventListener('click', async () => {
+  const userId = Number(localStorage.getItem('pendingUserId') || '0');
+  const email  = localStorage.getItem('pendingEmail');
+  const phone  = localStorage.getItem('pendingPhone');
+
+  try {
+    const payload = userId ? { userId } : { email, phone };
+    const res = await fetch(`${API_BASE}/api/users/resend-code`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Could not resend code.');
+    showAlert('ok', 'New code sent. Check your email and phone.');
+  } catch (err) {
+    showAlert('error', err.message);
+  }
+});
+
+  
+  </script>
+</body>
+</html>

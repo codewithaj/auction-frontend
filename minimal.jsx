@@ -64,26 +64,70 @@ async function apiFetch(path, { method = "GET", token, body } = {}) {
 }
 
 /*********************** Nav *************************/
+// function NavBar() {
+//   const { token, logout } = useAuth();
+//   return (
+//     <nav className="w-full bg-white/80 backdrop-blur border-b border-gray-200 sticky top-0 z-10">
+//       <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+//         <div className="flex items-center gap-4">
+//           <Link to="/" className="font-semibold text-lg">Auctions</Link>
+//           <Link to="/my-bids" className="text-sm text-gray-600 hover:text-gray-900">My Bids</Link>
+//         </div>
+//         <div>
+//           {token ? (
+//             <button onClick={logout} className="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-sm hover:bg-black">Logout</button>
+//           ) : (
+//             <Link to="/login" className="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-sm hover:bg-black">Login</Link>
+//           )}
+//         </div>
+//       </div>
+//     </nav>
+//   );
+// }
+
 function NavBar() {
-  const { token, logout } = useAuth();
+  const { user, logout } = useAuth();
+  const isAdmin = !!user && ['admin','manager','superadmin'].includes(
+    (user.role || '').toLowerCase()
+  );
+
   return (
     <nav className="w-full bg-white/80 backdrop-blur border-b border-gray-200 sticky top-0 z-10">
       <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link to="/" className="font-semibold text-lg">Auctions</Link>
           <Link to="/my-bids" className="text-sm text-gray-600 hover:text-gray-900">My Bids</Link>
+          {isAdmin && (
+            <Link to="/admin" className="text-sm text-blue-600 hover:text-blue-800">Admin</Link>
+          )}
+          {user && (
+            <Link to="/profile" className="text-sm text-gray-600 hover:text-gray-900">Profile</Link>
+          )}
         </div>
-        <div>
-          {token ? (
-            <button onClick={logout} className="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-sm hover:bg-black">Logout</button>
+
+        <div className="flex items-center gap-3">
+          {user && <span className="text-sm text-gray-600">{user.email}</span>}
+          {user ? (
+            <button
+              onClick={logout}
+              className="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-sm hover:bg-black"
+            >
+              Logout
+            </button>
           ) : (
-            <Link to="/login" className="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-sm hover:bg-black">Login</Link>
+            <Link
+              to="/login"
+              className="px-3 py-1.5 rounded-xl bg-gray-900 text-white text-sm hover:bg-black"
+            >
+              Login
+            </Link>
           )}
         </div>
       </div>
     </nav>
   );
 }
+
 
 /*********************** Pages *************************/
 function AuctionsList() {

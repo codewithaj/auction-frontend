@@ -1,42 +1,29 @@
-// vite.config.js
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// https://vitejs.dev/config/
-// export default defineConfig({
-//   plugins: [react()],
-//   server: {
-//     port: 5173,
-//     proxy: {
-//       '/api': {
-//         target: 'http://localhost:3000',
-//         changeOrigin: true,
-//       },
-//       '/images': {
-//         target: 'http://localhost:3000',
-//         changeOrigin: true,
-//       },
-//       '/socket.io': {
-//         target: 'http://localhost:3000',
-//         changeOrigin: true,
-//         ws: true, // Enable WebSocket proxying
-//       },
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '');
+  const useTunnel = env.VITE_USE_TUNNEL === '1';
+  const tunnelHost = env.VITE_TUNNEL_DOMAIN || 'bid.learnersjam.com';
 
-//     },
-//   },
-// });
-
-
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    host: true,                 // 👈 bind to 0.0.0.0 for LAN access
-    port: 5173,
-    proxy: {
-      '/api':       { target: 'http://localhost:3000', changeOrigin: true },
-      '/images':    { target: 'http://localhost:3000', changeOrigin: true },
-      '/uploads':   { target: 'http://localhost:3000', changeOrigin: true }, // 👈 add this
-      '/socket.io': { target: 'http://localhost:3000', changeOrigin: true, ws: true },
+  return {
+    plugins: [react()],
+    server: {
+      host: true,
+      port: 5173,
+      ...(useTunnel
+        ? {
+            // HMR over Cloudflared
+            hmr: { protocol: 'wss', host: tunnelHost, clientPort: 443 },
+            origin: `https://${tunnelHost}`, // helps HMR behind proxy
+          }
+        : {}),
+      proxy: {
+        '/api':       { target: 'http://localhost:3000', changeOrigin: true },
+        '/images':    { target: 'http://localhost:3000', changeOrigin: true },
+        '/uploads':   { target: 'http://localhost:3000', changeOrigin: true },
+        '/socket.io': { target: 'http://localhost:3000', changeOrigin: true, ws: true },
+      },
     },
-  },
+  };
 });

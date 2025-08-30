@@ -1,6 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+@import "/brand.css";
 
 /* Remove Vite starter centering that collapses width */
 html, body, #root { width:100%; height:auto; margin:0; padding:0; }

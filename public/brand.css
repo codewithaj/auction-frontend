@@ -1,0 +1,54 @@
+/* public/brand.css  — global brand tokens + light utilities */
+:root{
+  --brand-purple:#A5268A;
+  --brand-purple-600:#8F1F74;     /* hover */
+  --brand-gold:#C0992E;
+  --brand-gold-600:#9E7E1F;       /* hover */
+  --brand-charcoal:#333333;
+  --brand-soft:#EFEFEF;
+}
+
+/* :root{
+  --brand-purple:#A5268A;
+  --brand-purple-600:#8F1F74;
+  --brand-gold:#C0992E;
+  --brand-gold-600:#9E7E1F;
+  --brand-charcoal:#333333;
+  --brand-soft:#EFEFEF;
+} */
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:10px 16px;border-radius:12px;border:0;font-weight:600;line-height:1rem;
+}
+.btn-sm{ padding:6px 12px; font-size:.875rem; border-radius:10px; }
+.btn:disabled{opacity:.6;cursor:not-allowed}
+
+.btn-primary{ background:var(--brand-purple); color:#fff }
+.btn-primary:hover{ filter:brightness(.95) }
+
+.btn-gold{ background:var(--brand-gold); color:#1f2937 }
+.btn-gold:hover{ background:var(--brand-gold-600) }
+
+.btn-outline{ border:1px solid var(--brand-purple); color:var(--brand-purple); background:#fff }
+.btn-outline:hover{ background:rgba(165,38,138,.08) }
+
+.btn-danger{ background:#ef4444; color:#fff }
+.btn-danger:hover{ filter:brightness(.95) }
+
+/* Admin tabs */
+.admin-tabs{ display:flex; gap:18px; border-bottom:1px solid #e5e7eb; margin-bottom:16px }
+.admin-tab{ padding:8px 2px; color:#6b7280; border-bottom:2px solid transparent; font-weight:500 }
+.admin-tab:hover{ color:#111827 }
+.admin-tab.active{ color:var(--brand-purple); border-color:var(--brand-purple) }
+
+
+/* Tabs */
+.tab{padding:.5rem .75rem;border-bottom:2px solid transparent;color:#6b7280;border-radius:.5rem .5rem 0 0}
+.tab:hover{color:#111827}
+.tab-active{color:var(--brand-purple);border-color:var(--brand-purple);background:linear-gradient(to top,rgba(0,0,0,.04),rgba(255,255,255,.7))}
+
+/* Accents */
+.badge-soft{background:var(--brand-soft);color:var(--brand-charcoal)}
+.link-brand{color:var(--brand-purple)}
+.link-brand:hover{opacity:.9}
